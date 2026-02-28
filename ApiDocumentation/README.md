@@ -94,6 +94,28 @@ Edit these tables (e.g. in SSMS) to add/remove APIs or change the docs page beha
 
 ---
 
+## Documenting endpoints
+
+Brief descriptions for each endpoint are shown in Scalar when the **source APIs** expose them in their OpenAPI spec. This service does not define endpoint text; it only displays what it fetches.
+
+**You should update the endpoints** in each API project (LIS_RP, SMS, NPF, etc.) by adding a **summary** (and optionally **description**) for every operation. Scalar will then show them automatically—no changes needed in this documentation service.
+
+**In your API projects** (e.g. ASP.NET Core with Swashbuckle), add operation metadata on each action:
+
+```csharp
+[HttpGet]
+[SwaggerOperation(Summary = "List all permit applications",
+                 Description = "Returns paginated permits. Use query params for filter and sort.")]
+public async Task<ActionResult<List<PermitDto>>> GetPermits([FromQuery] PermitFilter filter)
+```
+
+- **Summary** — Short one-line label (e.g. "List all permit applications"). Shown in the endpoint list.
+- **Description** — Optional longer text for the operation details in Scalar.
+
+After you update and redeploy an API, refresh the docs page (or rely on `RefreshOnScalarRequest`) so this service pulls the new spec. The updated summaries and descriptions will appear in Scalar.
+
+---
+
 ## When docs are updated
 
 | When | What happens |
