@@ -1,0 +1,115 @@
+@model ApiDocumentationApp.Models.Admin.EditProjectViewModel
+@{
+    ViewData["Title"] = "Edit project";
+}
+
+<div class="admin-page user-form-page user-form-screen">
+    <div class="user-form-header">
+        <div class="user-form-header-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
+                <polyline points="16 2 22 8 22 7 13.5 15.5"/>
+            </svg>
+        </div>
+        <div>
+            <h1 class="user-form-header-title">Edit project</h1>
+            <p class="user-form-header-desc">Update project details and visibility.</p>
+        </div>
+    </div>
+
+    <form asp-action="Edit" method="post" class="user-form-body" id="edit-project-form">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="user-form-alert user-form-alert-error" role="alert"></div>
+
+        <div class="user-form-panel-card">
+            <section class="user-form-section">
+                <h2 class="user-form-section-title">
+                    <span class="user-form-section-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                    </span>
+                    Project details
+                </h2>
+                <div class="user-form-grid">
+                    <div class="user-form-field">
+                        <label asp-for="Name" class="user-form-label"></label><span class="user-form-required" aria-hidden="true">*</span>
+                        <input asp-for="Name" class="form-control user-form-input" placeholder="e.g. my-api" />
+                        <span asp-validation-for="Name" class="user-form-error"></span>
+                    </div>
+                    <div class="user-form-field">
+                        <label asp-for="Title" class="user-form-label"></label><span class="user-form-required" aria-hidden="true">*</span>
+                        <input asp-for="Title" class="form-control user-form-input" placeholder="Display title" />
+                        <span asp-validation-for="Title" class="user-form-error"></span>
+                    </div>
+                    <div class="user-form-field">
+                        <label asp-for="OpenApiUrl" class="user-form-label"></label><span class="user-form-required" aria-hidden="true">*</span>
+                        <input asp-for="OpenApiUrl" class="form-control user-form-input" type="text" placeholder="http://host:port/path or https://..." autocomplete="url" />
+                        <span asp-validation-for="OpenApiUrl" class="user-form-error"></span>
+                    </div>
+                    <div class="user-form-field">
+                        <label asp-for="SwaggerUiUrl" class="user-form-label"></label>
+                        <input asp-for="SwaggerUiUrl" class="form-control user-form-input" type="text" placeholder="http://host:port/path or https://..." autocomplete="url" />
+                        <span asp-validation-for="SwaggerUiUrl" class="user-form-error"></span>
+                    </div>
+                    <div class="user-form-field">
+                        <label asp-for="Description" class="user-form-label"></label>
+                        <input type="hidden" asp-for="Description" id="Description" />
+                        <div id="description-editor" class="project-description-editor"></div>
+                        <span class="user-form-hint">Use the toolbar for bold, italic, lists, and more.</span>
+                    </div>
+                    <div class="user-form-field">
+                        <label asp-for="DisplayOrder" class="user-form-label"></label>
+                        <input asp-for="DisplayOrder" class="form-control user-form-input" type="number" />
+                    </div>
+                    <div class="user-form-field user-form-field-inline">
+                        <div class="form-check form-switch user-form-toggle-wrap">
+                            <input asp-for="IsActive" class="form-check-input user-form-switch" type="checkbox" />
+                            <label asp-for="IsActive" class="form-check-label user-form-toggle-label"></label>
+                        </div>
+                        <span class="user-form-hint">Project is visible and assignable when active</span>
+                    </div>
+                </div>
+            </section>
+            <div class="user-form-step-actions user-form-step-actions-row">
+                <a asp-action="Index" class="btn btn-outline-secondary user-form-btn-back">Cancel</a>
+                <button type="submit" class="btn btn-primary user-form-btn-primary user-form-btn-next">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                    Save changes
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet" />
+    <script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function() {
+            var form = document.getElementById('edit-project-form');
+            var descriptionInput = document.getElementById('Description');
+            var editorEl = document.getElementById('description-editor');
+            if (!editorEl || !form) return;
+            var quill = new Quill(editorEl, {
+                theme: 'snow',
+                placeholder: 'Optional description…',
+                modules: {
+                    toolbar: [
+                        [{ 'header': [1, 2, 3, false] }],
+                        ['bold', 'italic', 'underline', 'strike'],
+                        [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                        [{ 'color': [] }, { 'background': [] }],
+                        ['link'],
+                        ['clean']
+                    ]
+                }
+            });
+            if (descriptionInput && descriptionInput.value)
+                quill.root.innerHTML = descriptionInput.value;
+            form.addEventListener('submit', function() {
+                descriptionInput.value = quill.root.innerHTML;
+            });
+        })();
+    </script>
+}

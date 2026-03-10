@@ -1,0 +1,180 @@
+@model ApiDocumentationApp.Models.Admin.ProjectListPagedViewModel
+@{
+    ViewData["Title"] = "Projects";
+}
+
+<div class="admin-page users-list-page">
+    <div class="users-list-header">
+        <div class="users-list-header-content">
+            <div class="users-list-header-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                    <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
+                    <polyline points="16 2 22 8 22 7 13.5 15.5"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="users-list-title">Projects</h1>
+                <p class="users-list-desc">Manage API documentation projects and display order.</p>
+            </div>
+        </div>
+        <a asp-action="Create" class="btn btn-primary users-list-btn-create">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add project
+        </a>
+    </div>
+
+    <div class="users-list-toolbar">
+        <form method="get" class="users-list-search">
+            <input type="hidden" name="sortBy" value="@Model.SortBy" />
+            <input type="hidden" name="sortDesc" value="@Model.SortDesc" />
+            <span class="users-list-search-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </span>
+            <input type="text" name="search" value="@Model.Search" placeholder="Search by name, title…" class="users-list-search-input" />
+            <button type="submit" class="btn btn-primary users-list-search-btn">Search</button>
+        </form>
+    </div>
+
+    <div class="users-list-card">
+        @if (Model.Projects.Count > 0)
+        {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle users-list-table">
+                <thead>
+                    <tr>
+                        <th><a href="@Url.Action("Index", new { search = Model.Search, sortBy = "Name", sortDesc = Model.SortBy == "Name" && !Model.SortDesc, page = 1 })" class="users-list-th-link">Name</a></th>
+                        <th><a href="@Url.Action("Index", new { search = Model.Search, sortBy = "Title", sortDesc = Model.SortBy == "Title" && !Model.SortDesc, page = 1 })" class="users-list-th-link">Title</a></th>
+                        <th><a href="@Url.Action("Index", new { search = Model.Search, sortBy = "DisplayOrder", sortDesc = Model.SortBy == "DisplayOrder" && !Model.SortDesc, page = 1 })" class="users-list-th-link">Order</a></th>
+                        <th><a href="@Url.Action("Index", new { search = Model.Search, sortBy = "IsActive", sortDesc = Model.SortBy == "IsActive" && !Model.SortDesc, page = 1 })" class="users-list-th-link">Status</a></th>
+                        <th><a href="@Url.Action("Index", new { search = Model.Search, sortBy = "CreatedOn", sortDesc = Model.SortBy == "CreatedOn" && !Model.SortDesc, page = 1 })" class="users-list-th-link">Created</a></th>
+                        <th class="users-list-col-actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model.Projects)
+                    {
+                        <tr class="users-list-row">
+                            <td>
+                                <span class="fw-semibold text-dark">@p.Name</span>
+                            </td>
+                            <td class="text-secondary">@(p.Title ?? "—")</td>
+                            <td class="users-list-date">@p.DisplayOrder</td>
+                            <td><span class="users-list-status users-list-status-@(p.IsActive ? "active" : "inactive")">@(p.IsActive ? "Active" : "Inactive")</span></td>
+                            <td class="users-list-date">@p.CreatedOn.ToString("MMM d, yyyy")</td>
+                            <td class="users-list-actions">
+                                <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary btn-icon-only me-1" title="Edit" aria-label="Edit">
+                                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                                </a>
+                                @if (p.IsActive)
+                                {
+                                    <button type="button" class="btn btn-sm btn-outline-danger btn-icon-only projects-list-btn-delete" title="Delete" aria-label="Delete" data-project-id="@p.Id" data-project-name="@(p.Name ?? "")" data-action="delete">
+                                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn btn-sm btn-outline-success btn-icon-only projects-list-btn-activate" title="Activate" aria-label="Activate" data-project-id="@p.Id" data-project-name="@(p.Name ?? "")" data-action="activate">
+                                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
+                                    </button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        }
+        @if (Model.Projects.Count == 0)
+        {
+            <div class="users-list-empty">
+                <svg class="users-list-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/></svg>
+                <p class="users-list-empty-text">No projects found</p>
+                <p class="users-list-empty-hint">@(string.IsNullOrEmpty(Model.Search) ? "Add your first project to get started." : "Try a different search term.")</p>
+            </div>
+        }
+
+        @if (Model.TotalPages > 1)
+        {
+            <div class="users-list-pagination">
+                <span class="users-list-pagination-info">Page @Model.Page of @Model.TotalPages · @Model.TotalCount project@(Model.TotalCount == 1 ? "" : "s")</span>
+                <nav aria-label="Project list pagination">
+                    <ul class="pagination pagination-sm mb-0 users-list-pagination-nav">
+                        <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                            <a class="page-link" href="@Url.Action("Index", new { search = Model.Search, sortBy = Model.SortBy, sortDesc = Model.SortDesc, page = Model.Page - 1 })">Previous</a>
+                        </li>
+                        @for (var i = 1; i <= Model.TotalPages; i++)
+                        {
+                            <li class="page-item @(i == Model.Page ? "active" : "")">
+                                <a class="page-link" href="@Url.Action("Index", new { search = Model.Search, sortBy = Model.SortBy, sortDesc = Model.SortDesc, page = i })">@i</a>
+                            </li>
+                        }
+                        <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                            <a class="page-link" href="@Url.Action("Index", new { search = Model.Search, sortBy = Model.SortBy, sortDesc = Model.SortDesc, page = Model.Page + 1 })">Next</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Confirmation modal for Delete / Activate -->
+<div class="modal fade" id="projectConfirmModal" tabindex="-1" aria-labelledby="projectConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="projectConfirmModalLabel"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0" id="projectConfirmModalMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="projectConfirmModalForm" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn" id="projectConfirmModalSubmitBtn"></button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function() {
+            var modalEl = document.getElementById('projectConfirmModal');
+            if (!modalEl) return;
+            var modal = new bootstrap.Modal(modalEl);
+            var form = document.getElementById('projectConfirmModalForm');
+            var titleEl = document.getElementById('projectConfirmModalLabel');
+            var messageEl = document.getElementById('projectConfirmModalMessage');
+            var submitBtn = document.getElementById('projectConfirmModalSubmitBtn');
+
+            function openConfirm(projectId, projectName, action) {
+                var isDelete = action === 'delete';
+                var displayName = projectName || 'this project';
+                titleEl.textContent = isDelete ? 'Delete project' : 'Activate project';
+                messageEl.textContent = isDelete
+                    ? 'Are you sure you want to delete \u201C' + displayName + '\u201D? It will be marked inactive and hidden from user assignment.'
+                    : 'Are you sure you want to activate \u201C' + displayName + '\u201D? It will be visible and assignable to users again.';
+                form.action = isDelete ? '/Admin/Projects/SoftDelete?id=' + projectId : '/Admin/Projects/Activate?id=' + projectId;
+                submitBtn.textContent = isDelete ? 'Delete' : 'Activate';
+                submitBtn.className = 'btn ' + (isDelete ? 'btn-danger' : 'btn-success');
+                modal.show();
+            }
+
+            document.querySelectorAll('.projects-list-btn-delete').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    openConfirm(this.getAttribute('data-project-id'), this.getAttribute('data-project-name'), 'delete');
+                });
+            });
+            document.querySelectorAll('.projects-list-btn-activate').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    openConfirm(this.getAttribute('data-project-id'), this.getAttribute('data-project-name'), 'activate');
+                });
+            });
+        })();
+    </script>
+}

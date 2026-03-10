@@ -1,0 +1,431 @@
+@model ApiDocumentationApp.Models.Admin.CreateUserViewModel
+@{
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Edit user" : "Create user";
+}
+
+<div class="admin-page user-form-page user-form-screen user-form-steps">
+    <div class="user-form-header">
+        <div class="user-form-header-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="8.5" cy="7" r="4"/>
+                <line x1="20" y1="8" x2="20" y2="14"/>
+                <line x1="23" y1="11" x2="17" y2="11"/>
+            </svg>
+        </div>
+        <div>
+            <h1 class="user-form-header-title">@(isEdit ? "Edit user" : "Create user")</h1>
+            <p class="user-form-header-desc">@(isEdit ? "Update account details, role, and project access." : "Add a new user in two steps: account details, then role and project access.")</p>
+        </div>
+    </div>
+
+    <div class="user-form-stepper" role="tablist" aria-label="Form steps">
+        <div class="user-form-stepper-track">
+            <button type="button" class="user-form-step-item active" id="step-indicator-1" aria-selected="true" aria-controls="step-panel-1" tabindex="0">
+                <span class="user-form-step-num">1</span>
+                <span class="user-form-step-label">Account</span>
+            </button>
+            <span class="user-form-step-connector" aria-hidden="true"><span class="user-form-step-connector-fill" id="step-connector-fill"></span></span>
+            <button type="button" class="user-form-step-item" id="step-indicator-2" aria-selected="false" aria-controls="step-panel-2" tabindex="-1">
+                <span class="user-form-step-num">2</span>
+                <span class="user-form-step-label">Role &amp; rights</span>
+            </button>
+        </div>
+        <p class="user-form-step-caption" id="step-caption">Enter login and contact details</p>
+    </div>
+
+    <form asp-action="@(isEdit ? "Edit" : "Create")" method="post" class="user-form-body" id="create-user-form" data-edit-user-id="@(isEdit ? Model.Id : 0)">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="user-form-alert user-form-alert-error" role="alert"></div>
+
+        <!-- Step 1: Account details -->
+        <div class="user-form-step-panel active" id="step-panel-1" role="tabpanel" aria-labelledby="step-indicator-1">
+            <div class="user-form-panel-card">
+            <section class="user-form-section">
+                <h2 class="user-form-section-title">
+                    <span class="user-form-section-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    </span>
+                    Account details
+                </h2>
+                <div class="user-form-grid">
+                    <div class="user-form-field">
+                        <label asp-for="UserName" class="user-form-label"></label><span class="user-form-required" aria-hidden="true">*</span>
+                        <input asp-for="UserName" class="form-control user-form-input" placeholder="e.g. jane.doe" id="UserName" autocomplete="username" />
+                        <span id="username-availability" class="user-form-username-status" aria-live="polite"></span>
+                        <span asp-validation-for="UserName" class="user-form-error"></span>
+                    </div>
+                    <div class="user-form-field">
+                        <label asp-for="EmailId" class="user-form-label"></label><span class="user-form-required" aria-hidden="true">*</span>
+                        <input asp-for="EmailId" class="form-control user-form-input" type="email" placeholder="jane@example.com" />
+                        <span asp-validation-for="EmailId" class="user-form-error"></span>
+                    </div>
+                    <div class="user-form-field">
+                        <label asp-for="Password" class="user-form-label"></label>@if (!isEdit) { <span class="user-form-required" aria-hidden="true">*</span> }
+                        <input asp-for="Password" class="form-control user-form-input" placeholder="@(isEdit ? "Leave blank to keep current password" : "Min. 6 characters")" autocomplete="@(isEdit ? "new-password" : "new-password")" />
+                        <span asp-validation-for="Password" class="user-form-error"></span>
+                    </div>
+                </div>
+            </section>
+            <div class="user-form-step-actions user-form-step-actions-row">
+                <a asp-action="Index" class="btn btn-outline-secondary user-form-btn-back">Cancel</a>
+                <button type="button" class="btn btn-primary user-form-btn-next" id="btn-next-step" aria-controls="step-panel-2">
+                    Continue
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+            </div>
+            </div>
+        </div>
+
+        <!-- Step 2: Role & project rights -->
+        <div class="user-form-step-panel" id="step-panel-2" role="tabpanel" aria-labelledby="step-indicator-2" hidden>
+            <div class="user-form-panel-card">
+            <section class="user-form-section">
+                <h2 class="user-form-section-title">
+                    <span class="user-form-section-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </span>
+                    Role &amp; access
+                </h2>
+                <div class="user-form-field">
+                    <label asp-for="Role" class="user-form-label"></label><span class="user-form-required" aria-hidden="true">*</span>
+                    <select asp-for="Role" class="form-select user-form-select">
+                        <option value="">Select a role</option>
+                        <option value="User">User</option>
+                        <option value="Admin">Admin</option>
+                    </select>
+                    <span asp-validation-for="Role" class="user-form-error"></span>
+                </div>
+                <div class="user-form-field user-form-field-inline">
+                    <div class="form-check form-switch user-form-toggle-wrap">
+                        <input asp-for="IsActive" class="form-check-input user-form-switch" type="checkbox" />
+                        <label asp-for="IsActive" class="form-check-label user-form-toggle-label"></label>
+                    </div>
+                    <span class="user-form-hint">User can sign in when active</span>
+                </div>
+            </section>
+
+            <section class="user-form-section user-form-section-rights">
+                <h2 class="user-form-section-title">
+                    <span class="user-form-section-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                    </span>
+                    Project access <span class="user-form-required" aria-hidden="true">*</span>
+                </h2>
+                <p class="user-form-rights-desc">Select at least one project this user can view.</p>
+                <span id="project-access-error" asp-validation-for="Projects" class="user-form-error"></span>
+                @if (Model.Projects != null && Model.Projects.Count > 0)
+                {
+                    <div class="table-responsive user-form-rights-table-wrap">
+                        <table class="table table-hover users-list-table user-form-rights-table">
+                            <thead>
+                                <tr>
+                                    <th>Project</th>
+                                    <th>Title</th>
+                                    <th class="user-form-rights-col-check">
+                                        <label class="user-form-select-all-label">
+                                            <input type="checkbox" class="form-check-input" id="project-access-select-all" aria-label="Select all projects" />
+                                            <span class="user-form-select-all-text">Select all</span>
+                                        </label>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (var i = 0; i < Model.Projects.Count; i++)
+                                {
+                                    <tr>
+                                        <td>
+                                            <input type="hidden" asp-for="Projects[i].ProjectId" />
+                                            <input type="hidden" asp-for="Projects[i].Name" />
+                                            <input type="hidden" asp-for="Projects[i].Title" />
+                                            @Model.Projects[i].Name
+                                        </td>
+                                        <td>@Model.Projects[i].Title</td>
+                                        <td class="user-form-rights-col-check">
+                                            <input asp-for="Projects[i].HasAccess" class="form-check-input" type="checkbox" />
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="user-form-rights-empty">No active projects. Add projects in Admin → Projects.</p>
+                }
+            </section>
+
+            <div class="user-form-step-actions user-form-step-actions-row">
+                <button type="button" class="btn btn-outline-secondary user-form-btn-back" id="btn-back-step" aria-controls="step-panel-1">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                    Back
+                </button>
+                <button type="submit" class="btn btn-primary user-form-btn-primary user-form-btn-next">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                    @(isEdit ? "Update user" : "Create user")
+                </button>
+            </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function() {
+            var form = document.getElementById('create-user-form');
+            var panel1 = document.getElementById('step-panel-1');
+            var panel2 = document.getElementById('step-panel-2');
+            var ind1 = document.getElementById('step-indicator-1');
+            var ind2 = document.getElementById('step-indicator-2');
+            var caption = document.getElementById('step-caption');
+            var btnNext = document.getElementById('btn-next-step');
+            var btnBack = document.getElementById('btn-back-step');
+
+            function goToStep(step) {
+                var isStep1 = step === 1;
+                panel1.classList.toggle('active', isStep1);
+                panel2.classList.toggle('active', !isStep1);
+                if (panel2.hidden !== undefined) {
+                    panel1.hidden = !isStep1;
+                    panel2.hidden = isStep1;
+                }
+                ind1.classList.toggle('active', isStep1);
+                ind2.classList.toggle('active', !isStep1);
+                ind1.setAttribute('aria-selected', isStep1 ? 'true' : 'false');
+                ind2.setAttribute('aria-selected', !isStep1 ? 'true' : 'false');
+                ind1.tabIndex = isStep1 ? 0 : -1;
+                ind2.tabIndex = !isStep1 ? 0 : -1;
+                caption.textContent = isStep1 ? 'Enter login and contact details' : 'Set role and which projects they can view';
+                var fill = document.getElementById('step-connector-fill');
+                if (fill) fill.classList.toggle('filled', !isStep1);
+            }
+
+            /**
+             * Validate only the given step panel's fields using jQuery Unobtrusive Validation.
+             * Prevents moving to next step until all fields in the panel are valid.
+             */
+            function validateStep(panel) {
+                if (!panel) return true;
+                var $form = $(form);
+                var validator = $form.data('validator');
+                if (!validator) return true;
+
+                var valid = true;
+                var firstInvalid = null;
+                var controls = panel.querySelectorAll('input:not([type="hidden"]), select, textarea');
+                for (var i = 0; i < controls.length; i++) {
+                    var el = controls[i];
+                    if (el.name) {
+                        if (!validator.element(el)) {
+                            valid = false;
+                            if (!firstInvalid) firstInvalid = el;
+                        }
+                    }
+                }
+                if (firstInvalid) {
+                    firstInvalid.focus();
+                }
+                return valid;
+            }
+
+            /** Step 1 only: require username to be available when UserName has a value. */
+            function isStep1UsernameValid() {
+                var name = (userNameInput && userNameInput.value) ? userNameInput.value.trim() : '';
+                if (!name) return true;
+                if (!statusEl) return true;
+                if (statusEl.classList.contains('user-form-username-checking')) {
+                    return false;
+                }
+                if (!statusEl.classList.contains('user-form-username-available')) {
+                    statusEl.textContent = statusEl.classList.contains('user-form-username-taken')
+                        ? (statusEl.textContent || 'This username is already taken. Choose another.')
+                        : 'Please enter a username and ensure it is available before continuing.';
+                    if (userNameInput) userNameInput.focus();
+                    return false;
+                }
+                return true;
+            }
+
+            function canProceedToStep2() {
+                if (!validateStep(panel1)) return false;
+                if (!isStep1UsernameValid()) return false;
+                return true;
+            }
+
+            btnNext.addEventListener('click', function() {
+                if (!canProceedToStep2()) return;
+                goToStep(2);
+            });
+
+            function clearValidations() {
+                var projectAccessError = document.getElementById('project-access-error');
+                if (projectAccessError) projectAccessError.textContent = '';
+                var validator = $(form).data('validator');
+                if (validator && typeof validator.resetForm === 'function') validator.resetForm();
+                var summary = form.querySelector('.user-form-alert-error, .user-form-alert, .validation-summary-errors');
+                if (summary) {
+                    summary.innerHTML = '';
+                    summary.classList.remove('validation-summary-errors');
+                    summary.classList.add('validation-summary-valid');
+                }
+                form.querySelectorAll('.user-form-error, .field-validation-error').forEach(function(span) {
+                    span.textContent = '';
+                    span.classList.remove('field-validation-error');
+                    span.classList.add('field-validation-valid');
+                });
+                form.querySelectorAll('.input-validation-error').forEach(function(el) {
+                    el.classList.remove('input-validation-error');
+                });
+            }
+
+            btnBack.addEventListener('click', function() {
+                clearValidations();
+                goToStep(1);
+            });
+
+            ind1.addEventListener('click', function() {
+                clearValidations();
+                goToStep(1);
+            });
+            ind2.addEventListener('click', function() {
+                if (!canProceedToStep2()) return;
+                goToStep(2);
+            });
+
+            /** Step 2: at least one project must be selected. Returns true if valid. */
+            function validateProjectAccess() {
+                var projectAccessError = document.getElementById('project-access-error');
+                var checkboxes = panel2.querySelectorAll('input[name*="HasAccess"]');
+                var anyChecked = false;
+                for (var j = 0; j < checkboxes.length; j++) {
+                    if (checkboxes[j].checked) { anyChecked = true; break; }
+                }
+                if (checkboxes.length > 0 && !anyChecked) {
+                    if (projectAccessError) {
+                        projectAccessError.textContent = 'Select at least one project for the user to access.';
+                        projectAccessError.classList.remove('field-validation-valid');
+                        projectAccessError.classList.add('field-validation-error');
+                    }
+                    return false;
+                }
+                if (projectAccessError) {
+                    projectAccessError.textContent = '';
+                    projectAccessError.classList.remove('field-validation-error');
+                    projectAccessError.classList.add('field-validation-valid');
+                }
+                return true;
+            }
+
+            form.addEventListener('submit', function(ev) {
+                var valid = true;
+                if (!validateStep(panel2)) {
+                    ev.preventDefault();
+                    valid = false;
+                }
+                if (valid && !validateProjectAccess()) {
+                    ev.preventDefault();
+                    valid = false;
+                    var firstCb = panel2.querySelector('input[name*="HasAccess"]');
+                    if (firstCb) firstCb.focus();
+                }
+            });
+
+            function syncSelectAllState() {
+                var selectAll = document.getElementById('project-access-select-all');
+                if (!selectAll) return;
+                var checkboxes = panel2.querySelectorAll('input[name*="HasAccess"]');
+                var checkedCount = 0;
+                for (var k = 0; k < checkboxes.length; k++) {
+                    if (checkboxes[k].checked) checkedCount++;
+                }
+                selectAll.checked = checkedCount === checkboxes.length && checkboxes.length > 0;
+                selectAll.indeterminate = checkedCount > 0 && checkedCount < checkboxes.length;
+            }
+
+            var selectAllCb = document.getElementById('project-access-select-all');
+            if (selectAllCb) {
+                selectAllCb.addEventListener('change', function() {
+                    var checkboxes = panel2.querySelectorAll('input[name*="HasAccess"]');
+                    for (var k = 0; k < checkboxes.length; k++) {
+                        checkboxes[k].checked = selectAllCb.checked;
+                    }
+                    var projectAccessError = document.getElementById('project-access-error');
+                    if (projectAccessError) projectAccessError.textContent = '';
+                });
+            }
+
+            panel2.addEventListener('change', function(ev) {
+                if (ev.target && ev.target.name && ev.target.name.indexOf('HasAccess') !== -1) {
+                    var projectAccessError = document.getElementById('project-access-error');
+                    if (projectAccessError) projectAccessError.textContent = '';
+                    syncSelectAllState();
+                }
+            });
+
+            if (selectAllCb) syncSelectAllState();
+
+            // Username availability check (elastic search from db)
+            var userNameInput = document.getElementById('UserName');
+            var statusEl = document.getElementById('username-availability');
+            var checkTimeout;
+            var lastChecked = '';
+
+            function showUsernameStatus(available, message) {
+                statusEl.textContent = message;
+                statusEl.className = 'user-form-username-status ' + (available ? 'user-form-username-available' : 'user-form-username-taken');
+            }
+
+            function checkUsername() {
+                var name = (userNameInput && userNameInput.value) ? userNameInput.value.trim() : '';
+                if (!name) {
+                    statusEl.textContent = '';
+                    statusEl.className = 'user-form-username-status';
+                    lastChecked = '';
+                    return;
+                }
+                if (name === lastChecked) return;
+                lastChecked = name;
+                statusEl.textContent = 'Checking…';
+                statusEl.className = 'user-form-username-status user-form-username-checking';
+
+                var url = '/Admin/Users/CheckUserName?name=' + encodeURIComponent(name);
+                var editUserId = form.getAttribute('data-edit-user-id');
+                if (editUserId && parseInt(editUserId, 10) > 0) url += '&excludeUserId=' + editUserId;
+                fetch(url, { method: 'GET', headers: { 'Accept': 'application/json' } })
+                    .then(function(r) { return r.json(); })
+                    .then(function(data) {
+                        if (lastChecked === name) {
+                            showUsernameStatus(data.available, data.message || (data.available ? 'Available' : 'Already taken'));
+                        }
+                    })
+                    .catch(function() {
+                        if (lastChecked === name) {
+                            statusEl.textContent = '';
+                            statusEl.className = 'user-form-username-status';
+                        }
+                        lastChecked = '';
+                    });
+            }
+
+            if (userNameInput && statusEl) {
+                userNameInput.addEventListener('input', function() {
+                    clearTimeout(checkTimeout);
+                    var name = (userNameInput.value || '').trim();
+                    if (!name) {
+                        statusEl.textContent = '';
+                        statusEl.className = 'user-form-username-status';
+                        lastChecked = '';
+                        return;
+                    }
+                    checkTimeout = setTimeout(checkUsername, 400);
+                });
+                userNameInput.addEventListener('blur', function() { checkUsername(); });
+                if ((userNameInput.value || '').trim()) setTimeout(checkUsername, 300);
+            }
+        })();
+    </script>
+}

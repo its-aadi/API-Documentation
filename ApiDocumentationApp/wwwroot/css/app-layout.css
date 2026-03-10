@@ -1,0 +1,513 @@
+/*
+ * App layout – Scalar API Reference style (light theme)
+ * Colors from https://scalar.com/products/api-references/themes
+ * Light mode: background-1 #fff, background-2 #f6f5f4, background-3 #f1ede9, accent #0a85d1
+ */
+
+html {
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+}
+
+:root {
+  /* Scalar light-mode palette */
+  --scalar-color-1: #121212;
+  --scalar-color-2: rgba(0, 0, 0, 0.6);
+  --scalar-color-3: rgba(0, 0, 0, 0.4);
+  --scalar-color-accent: #0a85d1;
+  --scalar-color-accent-hover: #0768a8;
+  --scalar-background-1: #fff;
+  --scalar-background-2: #f6f5f4;
+  --scalar-background-3: #f1ede9;
+  --scalar-border-color: rgba(0, 0, 0, 0.08);
+  --scalar-radius: 3px;
+  --scalar-radius-lg: 6px;
+  --scalar-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --scalar-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --scalar-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.1);
+  --scalar-transition: 0.2s ease;
+
+  --app-topbar-height: 56px;
+  --app-sidebar-width: 260px;
+  --app-content-max: 1400px;
+}
+
+body.app-layout {
+  margin: 0;
+  width: 100%;
+  height: 100vh;
+  max-width: 100vw;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--scalar-color-1);
+  background: var(--scalar-background-2);
+  background-image: radial-gradient(ellipse 120% 80% at 50% -20%, rgba(10, 133, 209, 0.06), transparent),
+                    linear-gradient(180deg, var(--scalar-background-2) 0%, var(--scalar-background-3) 100%);
+  color-scheme: light;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* Part 1: Top bar – fixed full width */
+.app-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  max-width: 100vw;
+  height: var(--app-topbar-height);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--scalar-border-color);
+  box-shadow: var(--scalar-shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  z-index: 1030;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  transition: box-shadow var(--scalar-transition);
+}
+
+.app-topbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--scalar-color-1);
+  font-weight: 600;
+  font-size: 1rem;
+  text-decoration: none;
+  letter-spacing: -0.02em;
+  padding: 0.35rem 0.5rem;
+  margin: -0.35rem -0.5rem;
+  border-radius: var(--scalar-radius-lg);
+  transition: color var(--scalar-transition), background var(--scalar-transition), transform var(--scalar-transition);
+}
+
+.app-topbar-brand:hover {
+  color: var(--scalar-color-accent);
+  background: rgba(10, 133, 209, 0.08);
+  transform: translateY(-1px);
+}
+
+.app-topbar-brand .brand-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, var(--scalar-color-accent), #0d6efd);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform var(--scalar-transition), box-shadow var(--scalar-transition);
+}
+
+.app-topbar-brand:hover .brand-icon {
+  transform: scale(1.05);
+  box-shadow: 0 2px 8px rgba(10, 133, 209, 0.35);
+}
+
+.app-topbar-brand .brand-icon svg {
+  width: 14px;
+  height: 14px;
+  stroke: white;
+}
+
+.app-topbar-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.app-topbar-nav .nav-link {
+  color: var(--scalar-color-2);
+  text-decoration: none;
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--scalar-radius-lg);
+  font-size: 14px;
+  transition: color 0.15s, background 0.15s;
+}
+
+.app-topbar-nav .nav-link:hover {
+  color: var(--scalar-color-1);
+  background: var(--scalar-background-2);
+}
+
+.app-topbar-user {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.app-topbar-user .user-name {
+  color: var(--scalar-color-2);
+  font-size: 14px;
+}
+
+.app-topbar-user .btn-logout {
+  background: var(--scalar-background-2);
+  border: 1px solid var(--scalar-border-color);
+  color: var(--scalar-color-2);
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--scalar-radius-lg);
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color var(--scalar-transition), border-color var(--scalar-transition),
+              background var(--scalar-transition), transform var(--scalar-transition);
+}
+
+.app-topbar-user .btn-logout:hover {
+  color: var(--scalar-color-1);
+  background: var(--scalar-background-3);
+  border-color: var(--scalar-color-3);
+  transform: translateY(-1px);
+}
+
+.app-topbar-user .nav-link {
+  color: var(--scalar-color-accent);
+  font-size: 14px;
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--scalar-radius-lg);
+  transition: color var(--scalar-transition), background var(--scalar-transition), transform var(--scalar-transition);
+}
+
+.app-topbar-user .nav-link:hover {
+  color: var(--scalar-color-accent-hover);
+  background: rgba(10, 133, 209, 0.1);
+  transform: translateY(-1px);
+}
+
+/* Wrapper: reserves space for fixed sidebar + main (no scroll) */
+.app-body {
+  box-sizing: border-box;
+  padding-left: var(--app-sidebar-width);
+  padding-top: var(--app-topbar-height);
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Part 2: Left sidebar – fixed full height, internal scroll */
+.app-sidebar {
+  position: fixed;
+  left: 0;
+  top: var(--app-topbar-height);
+  bottom: 0;
+  width: var(--app-sidebar-width);
+  min-width: var(--app-sidebar-width);
+  max-width: var(--app-sidebar-width);
+  background: var(--scalar-background-1);
+  border-right: 1px solid var(--scalar-border-color);
+  padding: 1rem 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  box-shadow: 2px 0 12px rgba(0, 0, 0, 0.03);
+  z-index: 1020;
+}
+
+.app-sidebar-section {
+  margin-bottom: 1.5rem;
+}
+
+.app-sidebar-section-title {
+  padding: 0 1rem 0.5rem;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--scalar-color-3);
+  position: relative;
+  padding-left: 1rem;
+}
+
+.app-sidebar-section-title::before {
+  content: '';
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--scalar-color-accent);
+  opacity: 0.6;
+  transform: translateY(-50%);
+}
+
+.app-sidebar-nav {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.app-sidebar-nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem 1rem;
+  margin: 0 0.5rem;
+  border-radius: var(--scalar-radius-lg);
+  color: var(--scalar-color-2);
+  text-decoration: none;
+  font-size: 14px;
+  transition: background var(--scalar-transition), color var(--scalar-transition),
+              border-left-color var(--scalar-transition), transform var(--scalar-transition);
+  border-left: 3px solid transparent;
+  position: relative;
+}
+
+.app-sidebar-nav a:hover {
+  background: var(--scalar-background-2);
+  color: var(--scalar-color-1);
+  transform: translateX(4px);
+  border-left-color: rgba(10, 133, 209, 0.4);
+}
+
+.app-sidebar-nav a.active {
+  background: linear-gradient(90deg, rgba(10, 133, 209, 0.1), transparent);
+  color: var(--scalar-color-accent);
+  border-left-color: var(--scalar-color-accent);
+  font-weight: 500;
+}
+
+.app-sidebar-nav a.active:hover {
+  background: linear-gradient(90deg, rgba(10, 133, 209, 0.14), rgba(246, 245, 244, 0.5));
+}
+
+.app-sidebar-nav .icon {
+  width: 18px;
+  height: 18px;
+  opacity: 0.7;
+  flex-shrink: 0;
+  stroke: currentColor;
+  transition: transform var(--scalar-transition);
+}
+
+.app-sidebar-nav a:hover .icon {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+.app-sidebar-nav a.active .icon {
+  opacity: 1;
+}
+
+/* Part 3: Main window – fills rest of viewport, scrollable */
+.app-main {
+  height: calc(100vh - var(--app-topbar-height));
+  width: 100%;
+  max-width: 100%;
+  padding: 1.5rem 2rem;
+  box-sizing: border-box;
+  background: var(--scalar-background-2);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.app-main-inner {
+  max-width: var(--app-content-max);
+  width: 100%;
+  margin: 0 auto;
+  background: var(--scalar-background-1);
+  border-radius: 12px;
+  border: 1px solid var(--scalar-border-color);
+  padding: 1.5rem 2rem;
+  min-height: 400px;
+  box-sizing: border-box;
+  box-shadow: var(--scalar-shadow-sm);
+  transition: box-shadow var(--scalar-transition);
+}
+
+.app-main-inner:focus-within {
+  box-shadow: var(--scalar-shadow-md);
+}
+
+.app-sidebar-overlay {
+  display: none;
+}
+
+/* Mobile: sidebar overlay, main full width */
+@media (max-width: 767px) {
+  .app-body {
+    padding-left: 0;
+  }
+
+  .app-sidebar {
+    position: fixed;
+    left: 0;
+    top: var(--app-topbar-height);
+    bottom: 0;
+    height: auto;
+    z-index: 1020;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.08);
+  }
+
+  .app-sidebar.open {
+    transform: translateX(0);
+  }
+
+  .app-sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: 1015;
+    animation: overlayFadeIn 0.2s ease;
+  }
+
+  .app-sidebar-overlay.show {
+    display: block;
+  }
+
+  @keyframes overlayFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .app-sidebar-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    color: var(--scalar-color-1);
+    border-radius: var(--scalar-radius-lg);
+    cursor: pointer;
+  }
+
+  .app-sidebar-toggle:hover {
+    background: var(--scalar-background-2);
+    transform: scale(1.05);
+  }
+
+  .app-sidebar-toggle:active {
+    transform: scale(0.98);
+  }
+
+  .app-sidebar-toggle svg {
+    stroke: currentColor;
+    transition: transform var(--scalar-transition);
+  }
+
+  .app-main {
+    padding: 1rem;
+  }
+
+  .app-main-inner {
+    padding: 1rem 1.25rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .app-sidebar-toggle {
+    display: none;
+  }
+
+  .app-sidebar-overlay {
+    display: none !important;
+  }
+}
+
+.app-footer {
+  width: 100%;
+  max-width: 100vw;
+  margin-left: var(--app-sidebar-width);
+  background: var(--scalar-background-1);
+  border-top: 1px solid var(--scalar-border-color);
+  color: var(--scalar-color-2);
+  box-sizing: border-box;
+}
+
+.app-footer a {
+  color: var(--scalar-color-accent);
+}
+
+.app-footer a:hover {
+  color: #0768a8;
+}
+
+@media (max-width: 767px) {
+  .app-footer {
+    margin-left: 0;
+  }
+}
+
+/* Admin pages – interactive tables and controls */
+.admin-page .admin-table {
+  border-radius: var(--scalar-radius-lg);
+  overflow: hidden;
+}
+
+.admin-page .admin-table thead th {
+  background: var(--scalar-background-2);
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.75rem 1rem;
+  border-bottom: 2px solid var(--scalar-border-color);
+}
+
+.admin-page .admin-table thead th a {
+  color: var(--scalar-color-2);
+  text-decoration: none;
+  transition: color var(--scalar-transition);
+}
+
+.admin-page .admin-table thead th a:hover {
+  color: var(--scalar-color-accent);
+}
+
+.admin-page .admin-table tbody tr {
+  transition: background var(--scalar-transition);
+}
+
+.admin-page .admin-table tbody tr:hover {
+  background: rgba(10, 133, 209, 0.04);
+}
+
+.admin-page .admin-table tbody td {
+  padding: 0.75rem 1rem;
+  vertical-align: middle;
+}
+
+.admin-page .btn {
+  transition: transform var(--scalar-transition), box-shadow var(--scalar-transition);
+}
+
+.admin-page .btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--scalar-shadow-sm);
+}
+
+.admin-page .btn:active {
+  transform: translateY(0);
+}
+
+.admin-page .form-control:focus {
+  border-color: var(--scalar-color-accent);
+  box-shadow: 0 0 0 3px rgba(10, 133, 209, 0.15);
+}
+
+.admin-page .pagination .page-link {
+  transition: background var(--scalar-transition), color var(--scalar-transition);
+}
+
+.admin-page .pagination .page-item.active .page-link {
+  background: var(--scalar-color-accent);
+  border-color: var(--scalar-color-accent);
+}
+
+.admin-page .pagination .page-link:hover {
+  background: rgba(10, 133, 209, 0.1);
+  color: var(--scalar-color-accent);
+}

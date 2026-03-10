@@ -1,0 +1,92 @@
+@model ApiDocumentationApp.Models.Admin.UserDetailViewModel
+@{
+    ViewData["Title"] = "View user";
+}
+
+<div class="admin-page user-detail-page">
+    <div class="user-detail-header">
+        <div class="user-detail-header-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+        </div>
+        <div>
+            <h1 class="user-detail-header-title">View user</h1>
+            <p class="user-detail-header-desc">Account details and status for this user.</p>
+        </div>
+    </div>
+
+    <div class="user-detail-card">
+        <div class="user-detail-profile">
+            <span class="user-detail-avatar" aria-hidden="true">@(Model.UserName?.Length > 0 ? Model.UserName[0].ToString().ToUpperInvariant() : "?")</span>
+            <div>
+                <p class="user-detail-name">@Model.UserName</p>
+                <p class="user-detail-email">@(Model.EmailId ?? "No email")</p>
+            </div>
+        </div>
+
+        <div class="user-detail-section">
+            <span class="user-detail-label">User name</span>
+            <p class="user-detail-value">@Model.UserName</p>
+        </div>
+        <div class="user-detail-section">
+            <span class="user-detail-label">Email</span>
+            <p class="user-detail-value">@(Model.EmailId ?? "—")</p>
+        </div>
+        <div class="user-detail-section">
+            <span class="user-detail-label">Role</span>
+            <p class="user-detail-value mb-0">
+                <span class="users-list-role users-list-role-@(Model.Role?.ToLowerInvariant() ?? "user")">@Model.Role</span>
+            </p>
+        </div>
+        <div class="user-detail-section">
+            <span class="user-detail-label">Status</span>
+            <p class="user-detail-value mb-0">
+                <span class="users-list-status users-list-status-@(Model.IsActive ? "active" : "inactive")">@(Model.IsActive ? "Active" : "Inactive")</span>
+            </p>
+        </div>
+        <div class="user-detail-section">
+            <span class="user-detail-label">Created</span>
+            <p class="user-detail-value">@Model.CreatedOn.ToString("MMMM d, yyyy")</p>
+        </div>
+
+        <div class="user-detail-section user-detail-section-projects">
+            <span class="user-detail-label">Project access</span>
+            @if (Model.ProjectAccess != null && Model.ProjectAccess.Count > 0)
+            {
+                <div class="user-detail-projects">
+                    <ul class="user-detail-project-list">
+                        @foreach (var p in Model.ProjectAccess)
+                        {
+                            <li class="user-detail-project-item">
+                                <span class="user-detail-project-name">@p.Name</span>
+                                @if (!string.IsNullOrWhiteSpace(p.Title))
+                                {
+                                    <span class="user-detail-project-title">@p.Title</span>
+                                }
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+            else
+            {
+                <p class="user-detail-value user-detail-no-projects">No project access assigned.</p>
+            }
+        </div>
+
+        <div class="user-detail-actions">
+            <a asp-action="Create" asp-route-id="@Model.Id" class="btn btn-primary">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                Edit user
+            </a>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                Back to list
+            </a>
+        </div>
+    </div>
+</div>

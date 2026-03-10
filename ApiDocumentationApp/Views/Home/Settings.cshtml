@@ -1,0 +1,186 @@
+@model ApiDocumentationApp.Models.SettingsViewModel
+@{
+    ViewData["Title"] = "Settings";
+}
+
+<div class="admin-page user-form-page user-form-screen">
+    <div class="user-form-header">
+        <div class="user-form-header-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+        </div>
+        <div>
+            <h1 class="user-form-header-title">Settings</h1>
+            <p class="user-form-header-desc">Application configuration from the AppConfiguration table.</p>
+        </div>
+    </div>
+
+    <form asp-action="Settings" method="post" class="user-form-body">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="user-form-alert user-form-alert-error" role="alert"></div>
+
+        <div class="user-form-panel-card">
+            <section class="user-form-section">
+                <h2 class="user-form-section-title">Paths &amp; routes</h2>
+                <div class="user-form-grid">
+                    <div class="user-form-field">
+                        <label asp-for="SpecsDirectory" class="user-form-label"></label>
+                        <input asp-for="SpecsDirectory" class="form-control user-form-input" />
+                    </div>
+                    <div class="user-form-field">
+                        <label asp-for="ScalarRoute" class="user-form-label"></label>
+                        <input asp-for="ScalarRoute" class="form-control user-form-input" placeholder="/api-docs" />
+                    </div>
+                    <div class="user-form-field">
+                        <label asp-for="FaviconPath" class="user-form-label"></label>
+                        <input asp-for="FaviconPath" class="form-control user-form-input" />
+                    </div>
+                    <div class="user-form-field">
+                        <label asp-for="HeaderLogoPath" class="user-form-label"></label>
+                        <input asp-for="HeaderLogoPath" class="form-control user-form-input" />
+                    </div>
+                </div>
+            </section>
+
+            <section class="user-form-section">
+                <h2 class="user-form-section-title">Page &amp; display</h2>
+                <div class="user-form-grid">
+                    <div class="user-form-field">
+                        <label asp-for="PageTitle" class="user-form-label"></label>
+                        <input asp-for="PageTitle" class="form-control user-form-input" />
+                    </div>
+                    <div class="user-form-field">
+                        <label asp-for="Theme" class="user-form-label"></label>
+                        <select asp-for="Theme" class="form-select user-form-select">
+                            <option value="default">Default</option>
+                            <option value="alternate">Alternate</option>
+                            <option value="bluePlanet">Blue Planet</option>
+                            <option value="deepSpace">Deep Space</option>
+                            <option value="kepler">Kepler</option>
+                            <option value="laserwave">Laserwave</option>
+                            <option value="mars">Mars</option>
+                            <option value="moon">Moon</option>
+                            <option value="purple">Purple</option>
+                            <option value="saturn">Saturn</option>
+                            <option value="solarized">Solarized</option>
+                            <option value="none">None</option>
+                        </select>
+                    </div>
+                    <div class="user-form-field">
+                        <label asp-for="Layout" class="user-form-label"></label>
+                        <select asp-for="Layout" class="form-select user-form-select">
+                            <option value="modern">Modern</option>
+                            <option value="classic">Classic</option>
+                        </select>
+                    </div>
+                    <div class="user-form-field user-form-field-inline">
+                        <div class="form-check form-switch user-form-toggle-wrap">
+                            <input asp-for="ForceDarkMode" class="form-check-input user-form-switch" type="checkbox" />
+                            <label asp-for="ForceDarkMode" class="form-check-label user-form-toggle-label"></label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="user-form-section">
+                <h2 class="user-form-section-title">Scalar / docs behavior</h2>
+                <div class="user-form-grid">
+                    <div class="user-form-field user-form-field-inline">
+                        <div class="form-check form-switch user-form-toggle-wrap">
+                            <input asp-for="RefreshOnScalarRequest" class="form-check-input user-form-switch" />
+                            <label asp-for="RefreshOnScalarRequest" class="form-check-label user-form-toggle-label"></label>
+                        </div>
+                    </div>
+                    <div class="user-form-field user-form-field-inline">
+                        <div class="form-check form-switch user-form-toggle-wrap">
+                            <input asp-for="HideSearch" class="form-check-input user-form-switch" />
+                            <label asp-for="HideSearch" class="form-check-label user-form-toggle-label"></label>
+                        </div>
+                    </div>
+                    <div class="user-form-field user-form-field-inline">
+                        <div class="form-check form-switch user-form-toggle-wrap">
+                            <input asp-for="ShowOperationId" class="form-check-input user-form-switch" />
+                            <label asp-for="ShowOperationId" class="form-check-label user-form-toggle-label"></label>
+                        </div>
+                    </div>
+                    <div class="user-form-field user-form-field-inline">
+                        <div class="form-check form-switch user-form-toggle-wrap">
+                            <input asp-for="HideDeveloperTools" class="form-check-input user-form-switch" />
+                            <label asp-for="HideDeveloperTools" class="form-check-label user-form-toggle-label"></label>
+                        </div>
+                    </div>
+                    <div class="user-form-field user-form-field-inline">
+                        <div class="form-check form-switch user-form-toggle-wrap">
+                            <input asp-for="ExpandAllTags" class="form-check-input user-form-switch" />
+                            <label asp-for="ExpandAllTags" class="form-check-label user-form-toggle-label"></label>
+                        </div>
+                    </div>
+                    <div class="user-form-field user-form-field-inline">
+                        <div class="form-check form-switch user-form-toggle-wrap">
+                            <input asp-for="SortTagsAlphabetically" class="form-check-input user-form-switch" />
+                            <label asp-for="SortTagsAlphabetically" class="form-check-label user-form-toggle-label"></label>
+                        </div>
+                    </div>
+                    <div class="user-form-field user-form-field-inline">
+                        <div class="form-check form-switch user-form-toggle-wrap">
+                            <input asp-for="SortOperationsByMethod" class="form-check-input user-form-switch" />
+                            <label asp-for="SortOperationsByMethod" class="form-check-label user-form-toggle-label"></label>
+                        </div>
+                    </div>
+                </div>
+                <div class="user-form-field mt-2">
+                    <label asp-for="ProxyUrl" class="user-form-label"></label>
+                    <input asp-for="ProxyUrl" class="form-control user-form-input" type="text" />
+                </div>
+            </section>
+
+            <section class="user-form-section">
+                <h2 class="user-form-section-title">Meta &amp; SEO</h2>
+                <div class="user-form-grid">
+                    <div class="user-form-field">
+                        <label asp-for="MetaTitle" class="user-form-label"></label>
+                        <input asp-for="MetaTitle" class="form-control user-form-input" />
+                    </div>
+                    <div class="user-form-field">
+                        <label asp-for="MetaDescription" class="user-form-label"></label>
+                        <input asp-for="MetaDescription" class="form-control user-form-input" />
+                    </div>
+                </div>
+            </section>
+
+            <section class="user-form-section">
+                <h2 class="user-form-section-title">Custom HTML</h2>
+                <div class="user-form-grid">
+                    <div class="user-form-field">
+                        <label asp-for="IntroHtml" class="user-form-label"></label>
+                        <textarea asp-for="IntroHtml" class="form-control user-form-input" rows="3"></textarea>
+                    </div>
+                    <div class="user-form-field">
+                        <label asp-for="CustomToolbarHtml" class="user-form-label"></label>
+                        <textarea asp-for="CustomToolbarHtml" class="form-control user-form-input" rows="2"></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <section class="user-form-section">
+                <div class="user-form-field user-form-field-inline">
+                    <div class="form-check form-switch user-form-toggle-wrap">
+                        <input asp-for="IsActive" class="form-check-input user-form-switch" />
+                        <label asp-for="IsActive" class="form-check-label user-form-toggle-label"></label>
+                    </div>
+                    <span class="user-form-hint">Use this configuration for the app when active.</span>
+                </div>
+            </section>
+
+            <div class="user-form-step-actions user-form-step-actions-row">
+                <a asp-action="Index" class="btn btn-outline-secondary user-form-btn-back">Cancel</a>
+                <button type="submit" class="btn btn-primary user-form-btn-primary user-form-btn-next">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                    Save settings
+                </button>
+            </div>
+        </div>
+    </form>
+</div>

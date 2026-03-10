@@ -1,0 +1,53 @@
+@model ApiDocumentationApp.Models.Admin.EditUserViewModel
+@{
+    ViewData["Title"] = "Edit user";
+}
+
+<div class="admin-page">
+    <h1 class="h4 mb-3">Edit user</h1>
+
+    <form asp-action="Edit" method="post" class="mb-3" style="max-width: 400px;">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+        <div class="mb-2 form-field-required">
+            <label asp-for="UserName" class="form-label"></label><span class="user-form-required" aria-hidden="true">*</span>
+            <input asp-for="UserName" class="form-control" />
+            <span asp-validation-for="UserName" class="text-danger small"></span>
+        </div>
+        <div class="mb-2">
+            <label asp-for="EmailId" class="form-label"></label>
+            <input asp-for="EmailId" class="form-control" type="email" />
+            <span asp-validation-for="EmailId" class="text-danger small"></span>
+        </div>
+        <div class="mb-2">
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password" class="form-control" type="password" placeholder="Leave blank to keep current" />
+            <span asp-validation-for="Password" class="text-danger small"></span>
+        </div>
+        <div class="mb-2 form-field-required">
+            <label asp-for="Role" class="form-label"></label><span class="user-form-required" aria-hidden="true">*</span>
+            <select asp-for="Role" class="form-select">
+                <option value="User">User</option>
+                <option value="Admin">Admin</option>
+            </select>
+        </div>
+        <div class="mb-3 form-check">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label"></label>
+        </div>
+        <div>
+            <button type="submit" class="btn btn-primary">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                Save
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

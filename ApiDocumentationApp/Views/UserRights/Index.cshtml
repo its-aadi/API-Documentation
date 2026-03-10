@@ -1,0 +1,57 @@
+@model ApiDocumentationApp.Models.Admin.UserRightsViewModel
+@{
+    ViewData["Title"] = "User project rights";
+}
+
+<div class="admin-page">
+    <h1 class="h4 mb-3">User project rights — @Model.UserName</h1>
+    <p class="text-muted small mb-3">Select which projects this user can view.</p>
+
+    <form asp-action="Index" method="post" class="mb-3">
+        <input type="hidden" asp-for="UserId" />
+        <input type="hidden" asp-for="UserName" />
+        <div class="table-responsive">
+            <table class="table table-hover admin-table">
+                <thead>
+                    <tr>
+                        <th>Project</th>
+                        <th>Title</th>
+                        <th>Can view</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (var i = 0; i < Model.Projects.Count; i++)
+                    {
+                        <tr>
+                            <td>
+                                <input type="hidden" asp-for="Projects[i].ProjectId" />
+                                <input type="hidden" asp-for="Projects[i].Name" />
+                                <input type="hidden" asp-for="Projects[i].Title" />
+                                @Model.Projects[i].Name
+                            </td>
+                            <td>@Model.Projects[i].Title</td>
+                            <td>
+                                <input asp-for="Projects[i].HasAccess" class="form-check-input" type="checkbox" />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.Projects.Count == 0)
+        {
+            <p class="text-muted">No active projects. Add projects in Admin → Projects.</p>
+        }
+        else
+        {
+            <button type="submit" class="btn btn-primary">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                Save rights
+            </button>
+        }
+        <a href="/Admin/Users" class="btn btn-outline-secondary ms-2">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            Back to users
+        </a>
+    </form>
+</div>
