@@ -58,6 +58,7 @@ public class OpenApiSpecHandler
                 }
                 if (!string.IsNullOrEmpty(description))
                     info["description"] = description;
+                NormalizeOperationText(root);
                 EnsureAbsoluteServers(root, source.OpenApiUrl);
                 json = root.ToJsonString();
             }
@@ -89,6 +90,54 @@ public class OpenApiSpecHandler
                 so["url"] = string.IsNullOrEmpty(path) ? fallbackBase : (fallbackBase.TrimEnd('/') + "/" + path);
             }
         }
+    }
+
+    private static void NormalizeOperationText(JsonObject root)
+    {
+        if (root["paths"] is not JsonObject paths)
+            return;
+
+        foreach (var pathEntry in paths)
+        {
+            if (pathEntry.Value is not JsonObject pathItem)
+                continue;
+
+            foreach (var methodEntry in pathItem)
+            {
+                if (!IsHttpMethod(methodEntry.Key) || methodEntry.Value is not JsonObject operation)
+                    continue;
+
+                NormalizeOptionalText(operation, "summary");
+                NormalizeOptionalText(operation, "description");
+            }
+        }
+    }
+
+    private static void NormalizeOptionalText(JsonObject operation, string key)
+    {
+        if (operation[key] is not JsonValue value)
+            return;
+
+        var text = value.GetValue<string?>();
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            operation.Remove(key);
+            return;
+        }
+
+        operation[key] = text.Trim();
+    }
+
+    private static bool IsHttpMethod(string method)
+    {
+        return method.Equals("get", StringComparison.OrdinalIgnoreCase)
+            || method.Equals("put", StringComparison.OrdinalIgnoreCase)
+            || method.Equals("post", StringComparison.OrdinalIgnoreCase)
+            || method.Equals("delete", StringComparison.OrdinalIgnoreCase)
+            || method.Equals("options", StringComparison.OrdinalIgnoreCase)
+            || method.Equals("head", StringComparison.OrdinalIgnoreCase)
+            || method.Equals("patch", StringComparison.OrdinalIgnoreCase)
+            || method.Equals("trace", StringComparison.OrdinalIgnoreCase);
     }
 
     private static bool IsAbsoluteUrl(string url)
