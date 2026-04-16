@@ -1,8 +1,11 @@
 using ApiDocumentationApp.Constants;
+using ApiDocumentationApp.Data;
 using ApiDocumentationApp.Models;
 using ApiDocumentationApp.Options;
 using ApiDocumentationApp.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
 namespace ApiDocumentationApp.Controllers;
@@ -11,13 +14,15 @@ public class AccountController : Controller
 {
     private readonly AuthService _authService;
     private readonly ITokenService _tokenService;
+    private readonly ApiDocumentationDbContext _db;
     private readonly JwtSettings _jwtSettings;
     private readonly ILogger<AccountController> _logger;
 
-    public AccountController(AuthService authService, ITokenService tokenService, IOptions<JwtSettings> jwtSettings, ILogger<AccountController> logger)
+    public AccountController(AuthService authService, ITokenService tokenService, ApiDocumentationDbContext db, IOptions<JwtSettings> jwtSettings, ILogger<AccountController> logger)
     {
         _authService = authService;
         _tokenService = tokenService;
+        _db = db;
         _jwtSettings = jwtSettings.Value;
         _logger = logger;
     }
@@ -29,6 +34,13 @@ public class AccountController : Controller
             return Redirect(returnUrl ?? "/");
         ViewData["ReturnUrl"] = returnUrl;
         return View(new LoginViewModel());
+    }
+
+    [Authorize]
+    [HttpGet]
+    public IActionResult ChangePassword()
+    {
+        return View(new ChangePasswordViewModel());
     }
 
     [HttpPost]
@@ -52,12 +64,17 @@ public class AccountController : Controller
         var accessToken = _tokenService.GenerateAccessToken(user);
         var refreshToken = _tokenService.GenerateRefreshToken();
         await _tokenService.SaveRefreshTokenAsync(user.Id, refreshToken, rememberMe, cancellationToken);
+        await _db.Users
+            .Where(u => u.Id == user.Id)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(u => u.LastLoginUtc, DateTime.UtcNow)
+                .SetProperty(u => u.UpdatedOn, DateTime.UtcNow), cancellationToken);
 
         var accessExpiry = TimeSpan.FromMinutes(_jwtSettings.AccessTokenExpirationMinutes);
         var cookieOptions = new CookieOptions
         {
             HttpOnly = true,
-            Secure = true,
+            Secure = HttpContext.Request.IsHttps,
             SameSite = SameSiteMode.Lax,
             Path = "/"
         };
@@ -81,6 +98,30 @@ public class AccountController : Controller
 
         _logger.LogInformation("User {UserName} logged in", user.UserName);
         return LocalRedirect(returnUrl);
+    }
+
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model, CancellationToken cancellationToken = default)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        if (!int.TryParse(userIdClaim, out var userId))
+            return Challenge();
+
+        var changed = await _authService.ChangePasswordAsync(userId, model.CurrentPassword, model.NewPassword, cancellationToken);
+        if (!changed)
+        {
+            ModelState.AddModelError(nameof(ChangePasswordViewModel.CurrentPassword), "Current password is incorrect.");
+            return View(model);
+        }
+
+        TempData["SuccessMessage"] = "Password updated successfully.";
+        _logger.LogInformation("User with ID {UserId} changed password", userId);
+        return RedirectToAction(nameof(ChangePassword));
     }
 
     [HttpPost]

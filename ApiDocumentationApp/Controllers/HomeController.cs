@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Security.Claims;
 using ApiDocumentationApp.Data;
 using ApiDocumentationApp.Data.Entities;
 using ApiDocumentationApp.Models;
@@ -20,9 +21,78 @@ public class HomeController : Controller
         _db = db;
     }
 
-    public IActionResult Index()
+    public async Task<IActionResult> Index(CancellationToken ct)
     {
-        return View();
+        var model = new HomeIndexViewModel
+        {
+            IsAuthenticated = User.Identity?.IsAuthenticated == true,
+            UserName = User.Identity?.Name,
+            Role = User.FindFirstValue(ClaimTypes.Role)
+        };
+
+        var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (int.TryParse(userIdClaim, out var userId))
+        {
+            model.AccessibleProjects = await _db.UserProjectRights
+                .AsNoTracking()
+                .Where(r => r.UserId == userId && r.IsActive)
+                .Join(
+                    _db.ProjectConfigurations.AsNoTracking().Where(p => p.IsActive),
+                    r => r.ProjectId,
+                    p => p.Id,
+                    (_, p) => p)
+                .OrderBy(p => p.DisplayOrder)
+                .ThenBy(p => p.Title)
+                .Select(p => new AccessibleProjectItem
+                {
+                    Id = p.Id,
+                    Name = p.Name,
+                    Title = p.Title
+                })
+                .ToListAsync(ct);
+
+            model.LastLoginUtc = await _db.Users
+                .AsNoTracking()
+                .Where(u => u.Id == userId)
+                .Select(u => u.LastLoginUtc)
+                .FirstOrDefaultAsync(ct);
+        }
+
+        if (User.IsInRole("Admin"))
+        {
+            var totalProjects = await _db.ProjectConfigurations.AsNoTracking().CountAsync(ct);
+            var activeProjects = await _db.ProjectConfigurations.AsNoTracking().CountAsync(p => p.IsActive, ct);
+            var totalUsers = await _db.Users.AsNoTracking().CountAsync(ct);
+            var activeUsers = await _db.Users.AsNoTracking().CountAsync(u => u.IsActive, ct);
+            var totalAccessRights = await _db.UserProjectRights.AsNoTracking().CountAsync(ct);
+            var activeAccessRights = await _db.UserProjectRights.AsNoTracking().CountAsync(r => r.IsActive, ct);
+
+            var distribution = await _db.ProjectConfigurations
+                .AsNoTracking()
+                .Where(p => p.IsActive)
+                .Select(p => new ProjectAccessDistributionItem
+                {
+                    ProjectTitle = p.Title,
+                    ActiveUsersWithAccess = p.UserProjectRights.Count(r => r.IsActive && r.User.IsActive)
+                })
+                .OrderByDescending(x => x.ActiveUsersWithAccess)
+                .ThenBy(x => x.ProjectTitle)
+                .Take(8)
+                .ToListAsync(ct);
+
+            model.AdminStats = new AdminDashboardStats
+            {
+                TotalProjects = totalProjects,
+                ActiveProjects = activeProjects,
+                TotalUsers = totalUsers,
+                ActiveUsers = activeUsers,
+                TotalAccessRights = totalAccessRights,
+                ActiveAccessRights = activeAccessRights,
+                ProjectAccessDistribution = distribution
+            };
+        }
+
+        return View(model);
     }
 
     public IActionResult Privacy()

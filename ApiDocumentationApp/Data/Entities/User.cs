@@ -21,5 +21,7 @@ public partial class User
 
     public DateTime? UpdatedOn { get; set; }
 
+    public DateTime? LastLoginUtc { get; set; }
+
     public virtual ICollection<UserProjectRight> UserProjectRights { get; set; } = new List<UserProjectRight>();
 }

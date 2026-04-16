@@ -1,20 +1,209 @@
+@model ApiDocumentationApp.Models.HomeIndexViewModel
 @{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Dashboard";
+    var maxAccessCount = Model.AdminStats?.ProjectAccessDistribution.Any() == true
+        ? Model.AdminStats.ProjectAccessDistribution.Max(x => x.ActiveUsersWithAccess)
+        : 0;
+    var projectActivePercent = Model.AdminStats is not null && Model.AdminStats.TotalProjects > 0
+        ? (Model.AdminStats.ActiveProjects * 100) / Model.AdminStats.TotalProjects
+        : 0;
+    var userActivePercent = Model.AdminStats is not null && Model.AdminStats.TotalUsers > 0
+        ? (Model.AdminStats.ActiveUsers * 100) / Model.AdminStats.TotalUsers
+        : 0;
+    var rightsActivePercent = Model.AdminStats is not null && Model.AdminStats.TotalAccessRights > 0
+        ? (Model.AdminStats.ActiveAccessRights * 100) / Model.AdminStats.TotalAccessRights
+        : 0;
+    var sparkPoints = new List<string>();
+    if (Model.AdminStats?.ProjectAccessDistribution.Any() == true)
+    {
+        var points = Model.AdminStats.ProjectAccessDistribution;
+        var pointCount = points.Count;
+        for (var i = 0; i < pointCount; i++)
+        {
+            var x = pointCount == 1 ? 150 : (i * 300.0 / (pointCount - 1));
+            var ratio = maxAccessCount > 0 ? (double)points[i].ActiveUsersWithAccess / maxAccessCount : 0d;
+            var y = 90 - (ratio * 70);
+            sparkPoints.Add($"{x:0.##},{y:0.##}");
+        }
+    }
 }
 
-<div class="home-hero">
-    <div class="home-hero-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-            <line x1="16" y1="13" x2="8" y2="13"/>
-            <line x1="16" y1="17" x2="8" y2="17"/>
-            <polyline points="10 9 9 9 8 9"/>
-        </svg>
-    </div>
-    <h1 class="home-hero-title">Welcome to API Documentation</h1>
-    <p class="home-hero-lead">Explore endpoints and manage your API docs in one place.</p>
-    <div class="home-hero-actions">
-        <a href="https://learn.microsoft.com/aspnet/core" target="_blank" rel="noopener" class="home-hero-btn home-hero-btn-primary">Learn ASP.NET Core</a>
-    </div>
+<div class="home-dashboard">
+    <section class="home-hero-panel">
+        <div class="home-hero-copy">
+            <span class="home-hero-eyebrow">Dashboard Overview</span>
+            <h1 class="home-dashboard-title">A cleaner, smarter API Documentation home</h1>
+            <p class="home-dashboard-subtitle">Track login state, user activity, project access, and platform health from a single visual workspace.</p>
+            <div class="home-hero-info-grid">
+                <div class="home-hero-info-card">
+                    <h2 class="home-card-title home-card-title-on-dark">Login Status</h2>
+                    @if (Model.IsAuthenticated)
+                    {
+                        <p class="home-card-main home-card-main-on-dark">Logged in as <strong>@Model.UserName</strong></p>
+                        <p class="home-card-muted home-card-muted-on-dark">Role: @Model.Role</p>
+                        <div class="home-status-pill home-status-pill-success">Authenticated session</div>
+                    }
+                    else
+                    {
+                        <p class="home-card-main home-card-main-on-dark">Not logged in</p>
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-primary btn-sm">Login</a>
+                    }
+                </div>
+                <div class="home-hero-info-card">
+                    <h2 class="home-card-title home-card-title-on-dark">Activity</h2>
+                    @if (Model.LastLoginUtc.HasValue)
+                    {
+                        <p class="home-card-main home-card-main-on-dark">@Model.LastLoginUtc.Value.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</p>
+                        <p class="home-card-muted home-card-muted-on-dark">Last successful login</p>
+                        <div class="home-timeline home-timeline-on-dark">
+                            <span class="home-timeline-dot"></span>
+                            <span class="home-timeline-line"></span>
+                            <span class="home-timeline-text home-timeline-text-on-dark">Recent authenticated activity detected</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="home-card-main home-card-main-on-dark">No login activity found</p>
+                        <p class="home-card-muted home-card-muted-on-dark">Activity appears after first successful token issuance.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+
+    @if (Model.AdminStats is not null)
+    {
+        <section class="home-admin-section">
+            <h2 class="home-admin-title">Admin Insights</h2>
+            <div class="home-metric-grid">
+                <article class="home-metric-card" style="--chart-percent:@projectActivePercent;">
+                    <div class="home-metric-top">
+                        <div>
+                            <div class="home-metric-value">@Model.AdminStats.TotalProjects</div>
+                            <div class="home-metric-label">Total Projects</div>
+                            <div class="home-metric-meta">@Model.AdminStats.ActiveProjects active</div>
+                        </div>
+                        <div class="home-ring-chart" aria-hidden="true">
+                            <span>@projectActivePercent%</span>
+                        </div>
+                    </div>
+                </article>
+                <article class="home-metric-card" style="--chart-percent:@userActivePercent;">
+                    <div class="home-metric-top">
+                        <div>
+                            <div class="home-metric-value">@Model.AdminStats.TotalUsers</div>
+                            <div class="home-metric-label">Total Users</div>
+                            <div class="home-metric-meta">@Model.AdminStats.ActiveUsers active</div>
+                        </div>
+                        <div class="home-ring-chart" aria-hidden="true">
+                            <span>@userActivePercent%</span>
+                        </div>
+                    </div>
+                </article>
+                <article class="home-metric-card" style="--chart-percent:@rightsActivePercent;">
+                    <div class="home-metric-top">
+                        <div>
+                            <div class="home-metric-value">@Model.AdminStats.TotalAccessRights</div>
+                            <div class="home-metric-label">Project Rights</div>
+                            <div class="home-metric-meta">@Model.AdminStats.ActiveAccessRights active</div>
+                        </div>
+                        <div class="home-ring-chart" aria-hidden="true">
+                            <span>@rightsActivePercent%</span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+
+            <div class="home-chart-grid">
+                <div class="home-card home-card-wide">
+                    <div class="home-chart-header">
+                        <div>
+                            <h3 class="home-card-title">Project Access Bar Chart</h3>
+                            <p class="home-card-muted">Projects with the highest number of active users.</p>
+                        </div>
+                    </div>
+                    @if (Model.AdminStats.ProjectAccessDistribution.Any())
+                    {
+                        <div class="home-bars">
+                            @foreach (var item in Model.AdminStats.ProjectAccessDistribution)
+                            {
+                                var widthPercent = maxAccessCount > 0 ? (item.ActiveUsersWithAccess * 100) / maxAccessCount : 0;
+                                <div class="home-bar-row">
+                                    <div class="home-bar-label">@item.ProjectTitle</div>
+                                    <div class="home-bar-track">
+                                        <div class="home-bar-fill" style="width:@widthPercent%"></div>
+                                    </div>
+                                    <div class="home-bar-value">@item.ActiveUsersWithAccess</div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="home-card-muted">No active project rights data available yet.</p>
+                    }
+                </div>
+
+                <div class="home-card home-card-wide">
+                    <div class="home-chart-header">
+                        <div>
+                            <h3 class="home-card-title">Access Trend Line</h3>
+                            <p class="home-card-muted">Relative activity across top accessible projects.</p>
+                        </div>
+                    </div>
+                    @if (sparkPoints.Any())
+                    {
+                        <div class="home-line-chart-wrap">
+                            <svg class="home-line-chart" viewBox="0 0 300 100" preserveAspectRatio="none" role="img" aria-label="Project access trend line">
+                                <defs>
+                                    <linearGradient id="homeLineGradient" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="rgba(10, 133, 209, 0.35)" />
+                                        <stop offset="100%" stop-color="rgba(10, 133, 209, 0.02)" />
+                                    </linearGradient>
+                                </defs>
+                                <path d="M 0 95 L @string.Join(" L ", sparkPoints) L 300 95 Z" fill="url(#homeLineGradient)"></path>
+                                <polyline points="@string.Join(" ", sparkPoints)" fill="none" stroke="#0a85d1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline>
+                                @foreach (var point in sparkPoints)
+                                {
+                                    var coords = point.Split(',');
+                                    <circle cx="@coords[0]" cy="@coords[1]" r="3.5" fill="#0d6efd"></circle>
+                                }
+                            </svg>
+                            <div class="home-line-chart-labels">
+                                @foreach (var item in Model.AdminStats.ProjectAccessDistribution)
+                                {
+                                    <span>@item.ProjectTitle</span>
+                                }
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="home-card-muted">Not enough project activity to render a line chart yet.</p>
+                    }
+                </div>
+            </div>
+        </section>
+    }
+
+    <section class="home-card home-card-wide">
+        <h2 class="home-card-title">Accessible Projects</h2>
+        @if (Model.AccessibleProjects.Any())
+        {
+            <div class="home-project-list">
+                @foreach (var project in Model.AccessibleProjects)
+                {
+                    <div class="home-project-item">
+                        <span class="home-project-badge">Project</span>
+                        <span class="home-project-title">@project.Title</span>
+                        <span class="home-project-name">@project.Name</span>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="home-card-muted">No projects assigned to your account yet.</p>
+        }
+    </section>
 </div>

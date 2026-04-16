@@ -109,7 +109,7 @@ public class JwtRefreshMiddleware
         var options = new CookieOptions
         {
             HttpOnly = true,
-            Secure = true,
+            Secure = context.Request.IsHttps,
             SameSite = SameSiteMode.Lax,
             Path = "/"
         };
@@ -123,7 +123,7 @@ public class JwtRefreshMiddleware
         var options = new CookieOptions
         {
             HttpOnly = true,
-            Secure = true,
+            Secure = context.Request.IsHttps,
             SameSite = SameSiteMode.Lax,
             Path = "/"
         };

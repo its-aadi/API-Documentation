@@ -93,6 +93,7 @@ public partial class ApiDocumentationDbContext : DbContext
             entity.HasIndex(e => e.EmailId, "IX_Users_EmailId").IsUnique().HasFilter("[EmailId] IS NOT NULL");
 
             entity.Property(e => e.CreatedOn).HasColumnName("CreatedAtUtc").HasDefaultValueSql("(getutcdate())");
+            entity.Property(e => e.LastLoginUtc).HasColumnName("LastLoginAtUtc");
             entity.Property(e => e.UpdatedOn).HasColumnName("UpdatedAtUtc");
             entity.Property(e => e.EmailId).HasMaxLength(256);
             entity.Property(e => e.IsActive).HasDefaultValue(true);
